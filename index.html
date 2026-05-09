@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <title>Coevaluation</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ── Reset & Vars ─────────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #080510;
+      --bg2: #110d21;
+      --surf: rgba(22, 17, 40, .85);
+      --surf2: rgba(30, 22, 50, .7);
+      --border: #5a2ebb;
+      --cyan: #00ffff;
+      --cyan2: #00ccff;
+      --purple: #b233ff;
+      --amber: #ffd500;
+      --red: #ff1a53;
+      --green: #00ff73;
+      --text: #fdfdfd;
+      --muted: #8b7ab6;
+      --r: 14px;
+      --r-sm: 6px;
+      --shadow: 0 8px 40px rgba(178, 51, 255, .25);
+      --trans: .2s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    html {
+      height: 100%;
+      font-size: 16px
+    }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+    }
+
+    /* Gamified Animated grid background */
+    body {
+      background: radial-gradient(circle at top, var(--bg2) 0%, var(--bg) 100%);
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(178, 51, 255, .15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(178, 51, 255, .15) 1px, transparent 1px);
+      background-size: 60px 60px;
+      transform: perspective(500px) rotateX(60deg) scale(2) translateY(-100px);
+      animation: bgScroll 10s linear infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes bgScroll {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 0 60px
+      }
+    }
+
+    /* Gamified Orbs */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 800px;
+      height: 800px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 255, 255, .08) 0%, transparent 60%);
+      bottom: -300px;
+      left: -300px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────── */
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 40px;
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 680px;
+      animation: fadeUp .4s cubic-bezier(.4, 0, .2, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ── Top Bar ──────────────────────────────────────────────── */
+    #topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: var(--text);
+      font-weight: 400
+    }
+
+    .back-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: .85rem;
+      padding: 7px 14px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: var(--trans);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .back-btn:hover {
+      color: var(--cyan);
+      border-color: var(--cyan)
+    }
+
+    /* ── Cards ────────────────────────────────────────────────── */
+    .card {
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      backdrop-filter: blur(20px);
+      padding: 28px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .card+.card {
+      margin-top: 16px
+    }
+
+    /* ── Section title ───────────────────────────────────────── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: .92rem;
+      margin-bottom: 28px;
+    }
+
+    .accent {
+      color: var(--cyan)
+    }
+
+    /* ── Course Grid ─────────────────────────────────────────── */
+    #courses-screen {
+      padding-top: 12px
+    }
+
+    .hero {
+      text-align: center;
+      padding: 32px 0 8px;
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: rgba(0, 229, 195, .1);
+      border: 1px solid rgba(0, 229, 195, .3);
+      color: var(--cyan);
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .hero .title {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .hero .sub {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 380px;
+      margin: 0 auto 32px;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .course-card {
+      background: var(--surf2);
+      border: 2px solid var(--border);
+      border-radius: var(--r);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--trans);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(178, 51, 255, .15), transparent);
+      opacity: 0;
+      transition: var(--trans);
+    }
+
+    .course-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 12px 40px rgba(0, 255, 255, .25);
+    }
+
+    .course-card:hover::before {
+      opacity: 1
+    }
+
+    .course-icon {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 10px var(--cyan));
+    }
+
+    .course-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+
+    .teacher-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px;
+      background: rgba(167, 139, 250, .08);
+      border: 1px solid rgba(167, 139, 250, .25);
+      border-radius: var(--r-sm);
+      color: var(--purple);
+      font-family: 'Outfit', sans-serif;
+      font-size: .95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+
+    .teacher-btn:hover {
+      background: rgba(167, 139, 250, .15);
+      border-color: var(--purple)
+    }
+
+    /* ── Login ───────────────────────────────────────────────── */
+    #login-screen {
+      padding-top: 16px
+    }
+
+    .course-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 229, 195, .08);
+      border: 1px solid rgba(0, 229, 195, .2);
+      color: var(--cyan);
+      font-size: .85rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--bg2);
+      border-radius: var(--r-sm);
+      padding: 4px;
+      margin-bottom: 24px;
+      gap: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: .9rem;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--trans);
+      color: var(--muted);
+      background: none;
+      border: none;
+    }
+
+    .tab.active {
+      background: var(--surf);
+      color: var(--cyan);
+      box-shadow: 0 2px 12px rgba(0, 229, 195, .12)
+    }
+
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .06em
+    }
+
+    select,
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: .96rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: var(--trans);
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 195, .12)
+    }
+
+    select {
+      cursor: pointer
+    }
+
+    .field {
+      margin-bottom: 18px
+    }
+
+    /* PIN input */
+    .pin-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 4px 0
+    }
+
+    .pin-digit {
+      width: 58px;
+      height: 64px;
+      background: var(--bg2);
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      text-align: center;
+      font-size: 1.6rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: var(--cyan);
+      outline: none;
+      transition: var(--trans);
+    }
+
+    .pin-digit:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 195, .15)
+    }
+
+    .pin-digit.filled {
+      border-color: var(--cyan2);
+      background: rgba(0, 229, 195, .06)
+    }
+
+    /* ── Primary Gamer Button ──────────────────────────────────────── */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, var(--cyan), var(--cyan2));
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border: 2px solid var(--cyan);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: var(--trans);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 #0088aa, 0 8px 20px rgba(0, 255, 255, .3);
+      position: relative;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0088aa, 0 4px 10px rgba(0, 255, 255, .4);
+      background: var(--cyan);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .btn-outline {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--cyan);
+      color: var(--cyan)
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      color: #fff;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 9px 20px;
+      font-size: .85rem;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--purple), #7c3aed);
+      color: #fff;
+    }
+
+    /* ── Evaluation Screen ───────────────────────────────────── */
+    #eval-screen {
+      padding-top: 12px
+    }
+
+    .progress-bar-wrap {
+      background: var(--bg2);
+      border-radius: 20px;
+      height: 6px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      transition: width .5s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .peer-steps {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap
+    }
+
+    .peer-step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: .82rem;
+      color: var(--muted);
+      transition: var(--trans);
+    }
+
+    .peer-step.done {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(52, 211, 153, .08)
+    }
+
+    .peer-step.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 229, 195, .08)
+    }
+
+    .peer-step .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Attitudinal scale */
+    .scale-statement {
+      background: rgba(0, 229, 195, .05);
+      border: 1px solid rgba(0, 229, 195, .15);
+      border-radius: var(--r-sm);
+      padding: 14px 16px;
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+
+    .scale-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 6px
+    }
+
+    .scale-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: var(--trans);
+      font-size: .93rem;
+    }
+
+    .scale-opt:hover {
+      border-color: var(--cyan)
+    }
+
+    .scale-opt.selected {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 195, .08);
+      color: var(--cyan);
+      font-weight: 500;
+    }
+
+    .scale-opt .radio-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      transition: var(--trans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scale-opt.selected .radio-circle {
+      border-color: var(--cyan);
+      background: var(--cyan);
+    }
+
+    .scale-opt.selected .radio-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #060c1d;
+    }
+
+    .scale-emoji {
+      font-size: 1.1rem
+    }
+
+    /* Star rating */
+    .stars-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 0 6px;
+    }
+
+    .star {
+      font-size: 2.2rem;
+      cursor: pointer;
+      transition: transform .15s, opacity .15s;
+      filter: grayscale(1);
+      opacity: .4;
+    }
+
+    .star.lit {
+      filter: none;
+      opacity: 1;
+      transform: scale(1.08)
+    }
+
+    .star:hover {
+      transform: scale(1.2)
+    }
+
+    .rating-label {
+      text-align: center;
+      font-size: .88rem;
+      color: var(--amber);
+      font-weight: 600;
+      min-height: 22px;
+      margin-top: 4px;
+    }
+
+    /* ── Results Screen ──────────────────────────────────────── */
+    #results-screen {
+      padding-top: 12px
+    }
+
+    .grade-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(var(--cyan) 0%, var(--purple) 100%);
+      margin: 0 auto 24px;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 229, 195, .3);
+    }
+
+    .grade-badge::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+
+    .grade-badge .grade-num {
+      position: relative;
+      z-index: 1;
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .grade-badge .grade-max {
+      position: relative;
+      z-index: 1;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    .result-section {
+      margin-bottom: 20px
+    }
+
+    .result-section h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .attitudinal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .att-tag {
+      background: rgba(0, 229, 195, .08);
+      border: 1px solid rgba(0, 229, 195, .2);
+      color: var(--cyan);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: .82rem;
+      font-weight: 500;
+    }
+
+    .feedback-block {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 14px 16px;
+    }
+
+    .feedback-item {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      font-size: .9rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .feedback-item:last-child {
+      border-bottom: none
+    }
+
+    .feedback-item::before {
+      content: '› ';
+      color: var(--cyan);
+      font-weight: 700
+    }
+
+    .lock-overlay {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .lock-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      display: block;
+      opacity: .5
+    }
+
+    .lock-msg {
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.6;
+      margin-bottom: 24px
+    }
+
+    /* ── Teacher Screen ──────────────────────────────────────── */
+    #teacher-screen {
+      padding-top: 12px
+    }
+
+    .key-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0, 229, 195, .06);
+      border: 1px solid rgba(0, 229, 195, .2);
+      border-radius: var(--r-sm);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .key-label {
+      font-size: .8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px
+    }
+
+    .key-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: .15em;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .stat-lbl {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    .student-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px
+    }
+
+    .student-table th {
+      font-size: .75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 4px 10px;
+      text-align: left;
+      font-weight: 500;
+    }
+
+    .student-table td {
+      padding: 10px 12px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      font-size: .88rem;
+    }
+
+    .student-table td:first-child {
+      border-radius: var(--r-sm) 0 0 var(--r-sm)
+    }
+
+    .student-table td:last-child {
+      border-radius: 0 var(--r-sm) var(--r-sm) 0;
+      border-left: none
+    }
+
+    .student-table td:not(:first-child):not(:last-child) {
+      border-left: none;
+      border-right: none
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+
+    .pill-done {
+      background: rgba(52, 211, 153, .1);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, .3)
+    }
+
+    .pill-pend {
+      background: rgba(248, 113, 113, .1);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, .3)
+    }
+
+    .pill-none {
+      background: rgba(123, 144, 184, .1);
+      color: var(--muted);
+      border: 1px solid rgba(123, 144, 184, .2)
+    }
+
+    /* ── Loader ──────────────────────────────────────────────── */
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(0, 229, 195, .15);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 60px auto;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .loader-wrap {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .loader-wrap p {
+      color: var(--muted);
+      margin-top: 16px;
+      font-size: .9rem
+    }
+
+    /* ── Toast ───────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 12px 24px;
+      font-size: .9rem;
+      font-weight: 500;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .4);
+      transition: .4s cubic-bezier(.4, 0, .2, 1);
+      z-index: 999;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0)
+    }
+
+    #toast.success {
+      border-color: rgba(52, 211, 153, .4);
+      color: var(--green)
+    }
+
+    #toast.error {
+      border-color: rgba(248, 113, 113, .4);
+      color: var(--red)
+    }
+
+    /* ── Misc ─────────────────────────────────────────────────── */
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0
+    }
+
+    .text-muted {
+      color: var(--muted);
+      font-size: .85rem
+    }
+
+    .mt-12 {
+      margin-top: 12px
+    }
+
+    .mt-20 {
+      margin-top: 20px
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+      line-height: 1.5
+    }
+
+    @media(max-width:500px) {
+      .course-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .pin-digit {
+        width: 48px;
+        height: 56px;
+        font-size: 1.4rem
+      }
+
+      .star {
+        font-size: 1.8rem
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(3, 1fr)
+      }
+
+      .card {
+        padding: 20px 18px
+      }
+
+      .hero .title {
+        font-size: 1.9rem
+      }
+
+      .student-table td {
+        padding: 8px 8px;
+        font-size: .8rem
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="app">
+    <div id="topbar">
+      <div class="logo">📘 <span>Coevaluation</span></div>
+      <button class="back-btn" id="back-btn" style="display:none" onclick="goBack()">← Back</button>
+    </div>
+
+    <!-- ── LOADING ─────────────────────────────────────────── -->
+    <div id="loading-screen" class="screen">
+      <div class="loader-wrap">
+        <div class="spinner"></div>
+        <p>Loading courses...</p>
+      </div>
+    </div>
+
+    <!-- ── COURSES ────────────────────────────────────────── -->
+    <div id="courses-screen" class="screen" style="display:none">
+      <div class="hero">
+        <div class="badge">🌐 English Class</div>
+        <div class="title">Interactive <span class="accent">Coevaluation</span></div>
+        <p class="sub">Select your class to get started</p>
+      </div>
+      <div class="course-grid" id="course-grid"></div>
+      <button class="teacher-btn" onclick="openTeacherLogin()">
+        <span>🔐</span> Teacher Mode
+      </button>
+    </div>
+
+    <!-- ── LOGIN ──────────────────────────────────────────── -->
+    <div id="login-screen" class="screen" style="display:none">
+      <div class="card">
+        <div class="course-pill" id="login-course-pill">📚 Class</div>
+        <div class="section-title">Join this <span class="accent">class</span></div>
+        <p class="section-sub">Choose your name and enter the access key</p>
+
+        <div class="tabs" style="display:none">
+          <button class="tab active" id="tab-student" onclick="switchLoginTab('student')">👤 I'm a student</button>
+          <button class="tab" id="tab-teacher" onclick="switchLoginTab('teacher')">🔐 Teacher</button>
+        </div>
+
+        <!-- Student login -->
+        <div id="student-login">
+          <div class="field">
+            <label>Your name</label>
+            <select id="student-name-select">
+              <option value="">Loading students...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Class key (4 digits)</label>
+            <div class="pin-group">
+              <input class="pin-digit" id="p0" maxlength="1" inputmode="numeric" pattern="[0-9]" oninput="pinInput(0)"
+                onkeydown="pinKey(event,0)">
+              <input class="pin-digit" id="p1" maxlength="1" inputmode="numeric" pattern="[0-9]" oninput="pinInput(1)"
+                onkeydown="pinKey(event,1)">
+              <input class="pin-digit" id="p2" maxlength="1" inputmode="numeric" pattern="[0-9]" oninput="pinInput(2)"
+                onkeydown="pinKey(event,2)">
+              <input class="pin-digit" id="p3" maxlength="1" inputmode="numeric" pattern="[0-9]" oninput="pinInput(3)"
+                onkeydown="pinKey(event,3)">
+            </div>
+          </div>
+          <button class="btn mt-20" onclick="studentLogin()">Enter →</button>
+        </div>
+
+        <!-- Teacher login -->
+        <div id="teacher-login" style="display:none">
+          <div class="field">
+            <label>Teacher password</label>
+            <input type="text" id="teacher-pass-input" placeholder="••••" maxlength="10"
+              onkeydown="if(event.key==='Enter')teacherLogin()">
+          </div>
+          <button class="btn mt-20" onclick="teacherLogin()">Enter as Teacher →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EVALUATION ─────────────────────────────────────── -->
+    <div id="eval-screen" class="screen" style="display:none">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="eval-progress" style="width:0%"></div>
+      </div>
+      <div class="peer-steps" id="peer-steps"></div>
+
+      <div class="card" id="eval-card">
+        <div class="section-title">Evaluating <span class="accent" id="eval-peer-name">—</span></div>
+        <p class="section-sub" id="eval-step-label">Step 1 of 3</p>
+
+        <!-- Step 1: Attitudinal -->
+        <div id="eval-step-1">
+          <div class="scale-statement">
+            "My classmate communicates respectfully, has a positive attitude, understands others, collaborates, shows
+            initiative, and is interested in learning English."
+          </div>
+          <div class="scale-options" id="scale-options">
+            <div class="scale-opt" onclick="selectScale(this,'Always')">
+              <div class="radio-circle"></div><span class="scale-emoji">🌟</span> Always
+            </div>
+            <div class="scale-opt" onclick="selectScale(this,'Almost always')">
+              <div class="radio-circle"></div><span class="scale-emoji">😊</span> Almost always
+            </div>
+            <div class="scale-opt" onclick="selectScale(this,'Sometimes')">
+              <div class="radio-circle"></div><span class="scale-emoji">😐</span> Sometimes
+            </div>
+            <div class="scale-opt" onclick="selectScale(this,'Rarely')">
+              <div class="radio-circle"></div><span class="scale-emoji">😕</span> Rarely
+            </div>
+            <div class="scale-opt" onclick="selectScale(this,'Never')">
+              <div class="radio-circle"></div><span class="scale-emoji">😶</span> Never
+            </div>
+          </div>
+          <button class="btn mt-20" onclick="goToStep(2)">Next →</button>
+        </div>
+
+        <!-- Step 2: Comments -->
+        <div id="eval-step-2" style="display:none">
+          <div class="field">
+            <label>✅ Positive aspects you want to highlight</label>
+            <textarea id="positives-input"
+              placeholder="Ex: They are very punctual and participate actively in class..."></textarea>
+          </div>
+          <div class="field">
+            <label>📈 Areas to improve</label>
+            <textarea id="improvements-input"
+              placeholder="Ex: They could speak more English during activities..."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn btn-outline btn-sm" onclick="goToStep(1)">← Back</button>
+            <button class="btn" style="flex:1" onclick="goToStep(3)">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Rating -->
+        <div id="eval-step-3" style="display:none">
+          <div class="field">
+            <label>⭐ Score from 1 to 5</label>
+            <div class="stars-wrap" id="stars-wrap">
+              <span class="star" onclick="setStar(1)" onmouseover="hoverStar(1)" onmouseout="unhoverStars()">★</span>
+              <span class="star" onclick="setStar(2)" onmouseover="hoverStar(2)" onmouseout="unhoverStars()">★</span>
+              <span class="star" onclick="setStar(3)" onmouseover="hoverStar(3)" onmouseout="unhoverStars()">★</span>
+              <span class="star" onclick="setStar(4)" onmouseover="hoverStar(4)" onmouseout="unhoverStars()">★</span>
+              <span class="star" onclick="setStar(5)" onmouseover="hoverStar(5)" onmouseout="unhoverStars()">★</span>
+            </div>
+            <div class="rating-label" id="rating-label">Select a score</div>
+          </div>
+          <div class="field">
+            <label>📝 Score justification</label>
+            <textarea id="justification-input" placeholder="Briefly explain why you gave this score..."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn btn-outline btn-sm" onclick="goToStep(2)">← Back</button>
+            <button class="btn btn-purple" style="flex:1" onclick="submitCurrentEval()">✓ Save evaluation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESULTS ────────────────────────────────────────── -->
+    <div id="results-screen" class="screen" style="display:none">
+      <!-- Locked state -->
+      <div id="results-locked">
+        <div class="card">
+          <div class="lock-overlay">
+            <span class="lock-icon">🔒</span>
+            <div class="section-title">Results <span class="accent">locked</span></div>
+            <p class="lock-msg" id="lock-msg">You must evaluate all assigned classmates to view your feedback.</p>
+            <button class="btn" onclick="goToEval()">Go evaluate →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlocked state -->
+      <div id="results-unlocked" style="display:none">
+        <div class="card" style="text-align:center;padding:32px 28px 24px">
+          <div class="grade-badge">
+            <div class="grade-num" id="res-grade">—</div>
+            <div class="grade-max">/5</div>
+          </div>
+          <div class="section-title">Your <span class="accent">results</span></div>
+          <p class="text-muted" id="res-student-name" style="margin-top:4px"></p>
+        </div>
+
+        <div class="card mt-12">
+          <div class="result-section">
+            <h4>😊 Perceived attitude</h4>
+            <div class="attitudinal-tags" id="res-attitudinal"></div>
+          </div>
+          <hr class="divider">
+          <div class="result-section">
+            <h4>✅ Positive aspects</h4>
+            <div class="feedback-block" id="res-positives"></div>
+          </div>
+          <hr class="divider">
+          <div class="result-section">
+            <h4>📈 Areas to improve</h4>
+            <div class="feedback-block" id="res-improvements"></div>
+          </div>
+          <hr class="divider">
+          <div class="result-section">
+            <h4>📝 Score justifications</h4>
+            <div class="feedback-block" id="res-justification"></div>
+          </div>
+        </div>
+        <button class="btn btn-outline mt-12" onclick="goHome()">Back to home</button>
+      </div>
+    </div>
+
+    <!-- ── TEACHER ─────────────────────────────────────────── -->
+    <div id="teacher-screen" class="screen" style="display:none">
+      <div class="card">
+        <div class="section-title">Teacher <span class="accent">Dashboard</span></div>
+
+        <div class="field" style="margin-bottom: 20px;">
+          <label style="color:var(--cyan)">Select Class to Manage</label>
+          <select id="teacher-course-select" onchange="switchTeacherCourse(this.value)">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="key-display" style="margin-bottom: 20px;">
+          <div>
+            <div class="key-label" id="lang-lbl-main">App Language</div>
+            <div style="font-weight:700; color:var(--text); font-size: 1.1rem;" id="lang-lbl">English</div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="lang-btn" onclick="toggleLanguage()">🌐 Switch to Español</button>
+        </div>
+
+        <div class="key-display">
+          <div>
+            <div class="key-label">Class key</div>
+            <div class="key-value" id="teacher-key-val">——</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="regenKey()">🔄 Regenerate</button>
+        </div>
+
+        <div class="stats-row" id="teacher-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-total">0</div>
+            <div class="stat-lbl">Students</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-done" style="color:var(--green)">0</div>
+            <div class="stat-lbl">Completed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-pend" style="color:var(--red)">0</div>
+            <div class="stat-lbl">Pending</div>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="student-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Evaluated</th>
+                <th>Received</th>
+                <th>Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-tbody"></tbody>
+          </table>
+        </div>
+
+        <button class="btn btn-outline mt-20" onclick="refreshTeacher()">↻ Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">✓ Mensaje</div>
+
+  <script>
+    // ══════════════════════════════════════════════════════════
+    //  STATE
+    // ══════════════════════════════════════════════════════════
+    const S = {
+      screen: 'loading',
+      courses: [],
+      course: null,
+      student: null,
+      peers: [],
+      evaluated: [],
+      peerIdx: 0,
+      evalStep: 1,
+      scale: null,
+      starRating: 0,
+      isTeacher: false,
+      teacherPass: null,
+      lang: localStorage.getItem('coeval_lang') || 'en',
+    };
+
+    // ── Helpers ────────────────────────────────────────────────
+    function $(id) { return document.getElementById(id); }
+
+    function show(id) { $(id).style.display = ''; }
+    function hide(id) { $(id).style.display = 'none'; }
+    function block(id) { $(id).style.display = 'block'; }
+
+    function toast(msg, type = 'success') {
+      const t = $('toast');
+      t.textContent = (type === 'success' ? '✓ ' : '✗ ') + msg;
+      t.className = 'show ' + type;
+      clearTimeout(t._to);
+      t._to = setTimeout(() => { t.className = ''; }, 3200);
+    }
+
+    function showScreen(name) {
+      ['loading', 'courses', 'login', 'eval', 'results', 'teacher'].forEach(s => {
+        hide(s + '-screen');
+      });
+      show(name + '-screen');
+      S.screen = name;
+      $('back-btn').style.display = (name === 'courses' || name === 'loading') ? 'none' : '';
+      applyLanguage();
+    }
+
+    function goBack() {
+      if (S.screen === 'login') { showScreen('courses'); return; }
+      if (S.screen === 'eval') { goHome(); return; }
+      if (S.screen === 'results') { showScreen('courses'); return; }
+      if (S.screen === 'teacher') { showScreen('courses'); return; }
+      showScreen('courses');
+    }
+    function goHome() { showScreen('courses'); S.course = null; S.student = null; }
+
+    // ── GAS/local call wrapper ─────────────────────────────────
+    const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxc6w4OIkv2Vs_b6IBweJN0KU4xlaGLRkyIhV85c-18JdSLbaSGo1UOtqeUil6tK8hIqQ/exec';
+    const HAS_GAS_RUNTIME = !!(window.google && google.script && google.script.run);
+    const USE_REMOTE_API = !HAS_GAS_RUNTIME && !!APPS_SCRIPT_WEBAPP_URL;
+    const LOCAL_MODE = !HAS_GAS_RUNTIME && !USE_REMOTE_API;
+    const LOCAL_STORE_KEY = 'coevaluapp-local-v1';
+    const LOCAL_TEACHER_PASS = '9584';
+
+    function readLocalDB() {
+      let db = null;
+      try { db = JSON.parse(localStorage.getItem(LOCAL_STORE_KEY) || 'null'); } catch (e) { }
+      if (!db || !db.courses) {
+        db = {
+          courses: {
+            '1A': {
+              key: '1234',
+              students: ['Ana Perez', 'Bruno Diaz', 'Camila Soto', 'Diego Luna', 'Elena Ruiz', 'Fabian Cruz'],
+              assignments: {},
+              rows: {}
+            },
+            '1B': {
+              key: '5678',
+              students: ['Gabriela Nunez', 'Hector Silva', 'Isabel Mora', 'Javier Rios', 'Karen Vega', 'Luis Pardo'],
+              assignments: {},
+              rows: {}
+            }
+          }
+        };
+        saveLocalDB(db);
+      }
+      return db;
+    }
+
+    function saveLocalDB(db) {
+      localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(db));
+    }
+
+    function ensureCourseRows(courseObj) {
+      (courseObj.students || []).forEach(function (name) {
+        if (!courseObj.rows[name]) {
+          courseObj.rows[name] = {
+            attitudinal: [],
+            positives: [],
+            improvements: [],
+            justification: [],
+            grades: [],
+            evaluators: []
+          };
+        }
+      });
+    }
+
+    function localAssignPeers(courseObj, studentName) {
+      if (courseObj.assignments[studentName]) return courseObj.assignments[studentName];
+      const all = (courseObj.students || []).filter(n => n.toLowerCase() !== studentName.toLowerCase());
+      const count = Math.min(4, all.length);
+      const idx = Math.max(0, (courseObj.students || []).indexOf(studentName));
+      const peers = [];
+      for (let i = 1; i <= count; i++) {
+        peers.push(all[(idx + i - 1) % all.length]);
+      }
+      courseObj.assignments[studentName] = peers;
+      return peers;
+    }
+
+    function localGetStudentStatus(courseObj, studentName) {
+      const peers = localAssignPeers(courseObj, studentName);
+      const evaluated = [];
+      peers.forEach(function (peer) {
+        const row = courseObj.rows[peer];
+        if (row && (row.evaluators || []).some(e => e.toLowerCase() === studentName.toLowerCase())) {
+          evaluated.push(peer);
+        }
+      });
+      return { peers: peers, evaluated: evaluated };
+    }
+
+    const localApi = {
+      getSheets: function () {
+        const db = readLocalDB();
+        return Object.keys(db.courses || {});
+      },
+      getStudents: function (course) {
+        const db = readLocalDB();
+        const c = db.courses[course];
+        if (!c) return [];
+        return (c.students || []).slice();
+      },
+      validateCourseKey: function (course, inputKey) {
+        const db = readLocalDB();
+        const c = db.courses[course];
+        if (!c) return { valid: false };
+        return { valid: String(c.key) === String(inputKey).trim() };
+      },
+      getStudentStatus: function (course, studentName) {
+        const db = readLocalDB();
+        const c = db.courses[course];
+        if (!c) return { error: 'Class not found' };
+        ensureCourseRows(c);
+        const res = localGetStudentStatus(c, studentName);
+        saveLocalDB(db);
+        return res;
+      },
+      submitEvaluation: function (params) {
+        const db = readLocalDB();
+        const c = db.courses[params.course];
+        if (!c) return { error: 'Class not found' };
+        ensureCourseRows(c);
+        const row = c.rows[params.evaluatedName];
+        if (!row) return { error: 'Evaluated student not found' };
+        if ((row.evaluators || []).some(e => e.toLowerCase() === params.evaluatorName.toLowerCase())) {
+          return { error: 'You already evaluated this classmate' };
+        }
+        if ((row.evaluators || []).length >= 4) {
+          return { error: 'This student already has 4 evaluators' };
+        }
+        row.evaluators.push(params.evaluatorName);
+        row.grades.push(Number(params.rating));
+        row.attitudinal.push(params.attitudinal);
+        row.positives.push(params.positives);
+        row.improvements.push(params.improvements);
+        row.justification.push(params.justification);
+        saveLocalDB(db);
+        return { success: true };
+      },
+      getStudentResults: function (course, studentName) {
+        const db = readLocalDB();
+        const c = db.courses[course];
+        if (!c) return { error: 'Class not found' };
+        ensureCourseRows(c);
+        const row = c.rows[studentName];
+        if (!row) return { error: 'Student not found' };
+        const grades = row.grades || [];
+        const avg = grades.length ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(1) : null;
+        return {
+          attitudinal: (row.attitudinal || []).join(' - '),
+          positives: (row.positives || []).join(' - '),
+          improvements: (row.improvements || []).join(' - '),
+          grade: avg,
+          justification: (row.justification || []).join(' - ')
+        };
+      },
+      getTeacherDashboard: function (course, teacherPass) {
+        if (teacherPass !== LOCAL_TEACHER_PASS) return { error: 'Incorrect teacher password' };
+        const db = readLocalDB();
+        const c = db.courses[course];
+        if (!c) return { error: 'Class not found' };
+        ensureCourseRows(c);
+        const students = (c.students || []).map(function (name) {
+          const assigned = localAssignPeers(c, name);
+          const row = c.rows[name];
+          const evaluatorsReceived = (row.evaluators || []).length;
+          const grades = row.grades || [];
+          const grade = grades.length ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(1) : '-';
+          const evaluated = [];
+          assigned.forEach(function (peer) {
+            const peerRow = c.rows[peer];
+            if (peerRow && (peerRow.evaluators || []).some(e => e.toLowerCase() === name.toLowerCase())) {
+              evaluated.push(peer);
+            }
+          });
+          return {
+            name: name,
+            assigned: assigned,
+            evaluated: evaluated,
+            completed: assigned.length > 0 && evaluated.length >= assigned.length,
+            evaluatorsReceived: evaluatorsReceived,
+            grade: grade
+          };
+        });
+        saveLocalDB(db);
+        return { students: students, courseKey: c.key };
+      },
+      regenerateCourseKey: function (course, teacherPass) {
+        if (teacherPass !== LOCAL_TEACHER_PASS) return { error: 'Incorrect teacher password' };
+        const db = readLocalDB();
+        const c = db.courses[course];
+        if (!c) return { error: 'Class not found' };
+        c.key = String(Math.floor(1000 + Math.random() * 9000));
+        saveLocalDB(db);
+        return { key: c.key };
+      }
+    };
+
+    function gasCall(fn, args, onSuccess, onError) {
+      if (USE_REMOTE_API) {
+        const cbName = '__coe_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const query = [
+          'api=1',
+          'fn=' + encodeURIComponent(fn),
+          'args=' + encodeURIComponent(JSON.stringify(args || [])),
+          'callback=' + encodeURIComponent(cbName)
+        ].join('&');
+        const src = APPS_SCRIPT_WEBAPP_URL + (APPS_SCRIPT_WEBAPP_URL.includes('?') ? '&' : '?') + query;
+        const script = document.createElement('script');
+        let finished = false;
+
+        function cleanup() {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = function (data) {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          (onSuccess || function () { })(data);
+        };
+
+        script.onerror = function () {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          const err = new Error('Connection error');
+          toast(err.message, 'error');
+          if (onError) onError(err);
+        };
+
+        script.src = src;
+        document.head.appendChild(script);
+        return;
+      }
+      if (LOCAL_MODE) {
+        try {
+          const handler = onSuccess || function () { };
+          setTimeout(function () { handler(localApi[fn].apply(null, args || [])); }, 120);
+        } catch (e) {
+          toast((e && e.message) || 'Error local', 'error');
+          if (onError) onError(e);
+        }
+        return;
+      }
+      let call = google.script.run.withSuccessHandler(onSuccess || function () { });
+      call = call.withFailureHandler(function (e) {
+        toast((e && e.message) || 'Connection error', 'error');
+        if (onError) onError(e);
+      });
+      call[fn].apply(call, args || []);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  INIT – Load courses
+    // ══════════════════════════════════════════════════════════
+    window.addEventListener('load', function () {
+      gasCall('getSheets', [], function (courses) {
+        S.courses = courses || [];
+        renderCourses();
+        showScreen('courses');
+        if (LOCAL_MODE) {
+          toast('Local mode active (without Google Apps Script)');
+        } else if (USE_REMOTE_API) {
+          toast('Connected to Google Sheets API');
+        }
+      });
+    });
+
+    const COURSE_ICONS = ['🐉', '🧙‍♂️', '🏰', '⚔️', '🛡️', '👑', '🔥', '🦅'];
+    function randIcon(i) { return COURSE_ICONS[i % COURSE_ICONS.length]; }
+
+    function renderCourses() {
+      const grid = $('course-grid');
+      grid.innerHTML = '';
+      S.courses.forEach((c, i) => {
+        const div = document.createElement('div');
+        div.className = 'course-card';
+        div.innerHTML = `<div class="course-icon">${randIcon(i)}</div><div class="course-name">${c}</div>`;
+        div.onclick = () => openLoginScreen(c);
+        grid.appendChild(div);
+      });
+      if (!S.courses.length) {
+        grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:20px 0">No classes found</p>';
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  LOGIN SCREEN
+    // ══════════════════════════════════════════════════════════
+    function openLoginScreen(course) {
+      S.course = course;
+      $('login-course-pill').textContent = '📚 ' + course;
+      $('student-name-select').innerHTML = '<option value="">Loading...</option>';
+      clearPIN();
+      switchLoginTab('student');
+      showScreen('login');
+      gasCall('getStudents', [course], function (students) {
+        const sel = $('student-name-select');
+        sel.innerHTML = '<option value="">— Choose your name —</option>';
+        (students || []).forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n; opt.textContent = n;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    function openTeacherLogin() {
+      S.course = S.courses[0] || '';
+      $('login-course-pill').textContent = '🔐 Teacher Mode';
+      $('login-course-pill').style.display = 'none'; // hide it completely for a cleaner look
+      switchLoginTab('teacher');
+      showScreen('login');
+    }
+
+    function switchLoginTab(tab) {
+      $('tab-student').classList.toggle('active', tab === 'student');
+      $('tab-teacher').classList.toggle('active', tab === 'teacher');
+      $('student-login').style.display = tab === 'student' ? '' : 'none';
+      $('teacher-login').style.display = tab === 'teacher' ? '' : 'none';
+      S.isTeacher = tab === 'teacher';
+    }
+
+    // ── PIN input ──────────────────────────────────────────────
+    function clearPIN() {
+      for (let i = 0; i < 4; i++) {
+        const el = $('p' + i); el.value = ''; el.classList.remove('filled');
+      }
+    }
+    function pinInput(i) {
+      const el = $('p' + i);
+      el.value = el.value.replace(/\D/g, '').slice(-1);
+      el.classList.toggle('filled', el.value.length > 0);
+      if (el.value && i < 3) $('p' + (i + 1)).focus();
+    }
+    function pinKey(e, i) {
+      if (e.key === 'Backspace' && !$('p' + i).value && i > 0) {
+        const prev = $('p' + (i - 1));
+        prev.value = ''; prev.classList.remove('filled'); prev.focus();
+      }
+    }
+    function getPIN() { return [0, 1, 2, 3].map(i => $('p' + i).value).join(''); }
+
+    // ── Student login ──────────────────────────────────────────
+    function studentLogin() {
+      const name = $('student-name-select').value;
+      const pin = getPIN();
+      if (!name) { toast('Choose your name first', 'error'); return; }
+      if (pin.length !== 4) { toast('Enter the 4-digit key', 'error'); return; }
+      gasCall('validateCourseKey', [S.course, pin], function (res) {
+        if (!res || !res.valid) { toast('Incorrect key, try again', 'error'); clearPIN(); return; }
+        S.student = name;
+        checkResults();
+      });
+    }
+
+    // ── Teacher login ──────────────────────────────────────────
+    function teacherLogin() {
+      const pass = $('teacher-pass-input').value.trim();
+      if (!pass) { toast('Enter the password', 'error'); return; }
+      // pick a course if not set from login flow
+      if (!S.course && S.courses.length) { S.course = S.courses[0]; }
+      gasCall('getTeacherDashboard', [S.course || '', pass], function (res) {
+        if (res && res.error) { toast(res.error, 'error'); return; }
+        S.teacherPass = pass;
+        populateTeacherCourses();
+        renderTeacherScreen(res);
+        showScreen('teacher');
+      });
+    }
+
+    function populateTeacherCourses() {
+      const sel = $('teacher-course-select');
+      sel.innerHTML = '';
+      S.courses.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = 'Class: ' + c;
+        if (c === S.course) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function switchTeacherCourse(newCourse) {
+      if (newCourse === S.course) return;
+      S.course = newCourse;
+      // Show typical spinner or toast while switching
+      toast('Switching class...', 'success');
+      refreshTeacher();
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  EVALUATION FLOW
+    // ══════════════════════════════════════════════════════════
+    function checkResults() {
+      gasCall('getStudentStatus', [S.course, S.student], function (res) {
+        if (!res || res.error) { toast(res ? res.error : 'Error', 'error'); return; }
+        S.peers = res.peers || [];
+        S.evaluated = res.evaluated || [];
+        const remaining = S.peers.filter(p => !S.evaluated.includes(p));
+        if (remaining.length > 0) {
+          startEvaluation(remaining);
+        } else {
+          showResultsScreen();
+        }
+      });
+    }
+
+    function startEvaluation(remaining) {
+      S.peerIdx = 0;
+      renderPeerSteps();
+      showPeerEval(0);
+      showScreen('eval');
+    }
+
+    function renderPeerSteps() {
+      const wrap = $('peer-steps');
+      wrap.innerHTML = '';
+      S.peers.forEach((p, i) => {
+        const done = S.evaluated.includes(p);
+        const active = !done && S.peers.filter(q => !S.evaluated.includes(q)).indexOf(p) === 0;
+        const div = document.createElement('div');
+        div.className = 'peer-step' + (done ? ' done' : active ? ' active' : '');
+        div.innerHTML = `<span class="dot"></span>${p.split(' ')[0]}`;
+        wrap.appendChild(div);
+      });
+    }
+
+    function showPeerEval(idxInRemaining) {
+      const remaining = S.peers.filter(p => !S.evaluated.includes(p));
+      if (idxInRemaining >= remaining.length) { showResultsScreen(); return; }
+      const peer = remaining[idxInRemaining];
+      S.currentPeer = peer;
+      $('eval-peer-name').textContent = peer;
+
+      // Reset form
+      S.scale = null;
+      S.starRating = 0;
+      document.querySelectorAll('.scale-opt').forEach(o => o.classList.remove('selected'));
+      $('positives-input').value = '';
+      $('improvements-input').value = '';
+      $('justification-input').value = '';
+      updateStars(0);
+      $('rating-label').textContent = 'Select a score';
+
+      goToStep(1, true);
+
+      // Progress
+      const total = S.peers.length;
+      const done = S.evaluated.length + idxInRemaining;
+      const pct = Math.round((done / total) * 100);
+      $('eval-progress').style.width = pct + '%';
+      $('eval-step-label').textContent = `Classmate ${done + 1} of ${total}`;
+    }
+
+    function goToStep(n, skipValidation) {
+      if (!skipValidation) {
+        if (n === 2 && !S.scale) { toast('Select an option from the scale', 'error'); return; }
+        if (n === 3) {
+          if (!$('positives-input').value.trim()) { toast('Write the positive aspects', 'error'); return; }
+          if (!$('improvements-input').value.trim()) { toast('Write the areas to improve', 'error'); return; }
+        }
+      }
+      [1, 2, 3].forEach(i => { hide('eval-step-' + i); });
+      show('eval-step-' + n);
+      S.evalStep = n;
+    }
+
+    function selectScale(el, val) {
+      document.querySelectorAll('.scale-opt').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      S.scale = val;
+    }
+
+    // ── Stars ──────────────────────────────────────────────────
+    const STAR_LABELS = ['', 'Insufficient ★', 'Acceptable ★★', 'Good ★★★', 'Very good ★★★★', 'Excellent ★★★★★'];
+    function setStar(n) { S.starRating = n; updateStars(n); $('rating-label').textContent = STAR_LABELS[n]; }
+    function hoverStar(n) { updateStars(n); }
+    function unhoverStars() { updateStars(S.starRating); }
+    function updateStars(n) {
+      document.querySelectorAll('.star').forEach((el, i) => {
+        el.classList.toggle('lit', i < n);
+      });
+    }
+
+    // ── Submit evaluation ──────────────────────────────────────
+    function submitCurrentEval() {
+      if (!S.starRating) { toast('Select a score (star)', 'error'); return; }
+      if (!$('justification-input').value.trim()) { toast('Write a justification', 'error'); return; }
+
+      const params = {
+        course: S.course,
+        evaluatorName: S.student,
+        evaluatedName: S.currentPeer,
+        attitudinal: S.scale,
+        positives: $('positives-input').value.trim(),
+        improvements: $('improvements-input').value.trim(),
+        rating: S.starRating,
+        justification: $('justification-input').value.trim()
+      };
+
+      document.querySelector('#eval-screen .btn-purple').disabled = true;
+      document.querySelector('#eval-screen .btn-purple').textContent = 'Saving...';
+
+      gasCall('submitEvaluation', [params], function (res) {
+        document.querySelector('#eval-screen .btn-purple').disabled = false;
+        document.querySelector('#eval-screen .btn-purple').textContent = '✓ Save evaluation';
+        if (res && res.error) { toast(res.error, 'error'); return; }
+        toast('Evaluation saved successfully!');
+        S.evaluated.push(S.currentPeer);
+        renderPeerSteps();
+
+        const remaining = S.peers.filter(p => !S.evaluated.includes(p));
+        if (remaining.length > 0) {
+          setTimeout(() => { showPeerEval(0); }, 400);
+        } else {
+          setTimeout(() => { showResultsScreen(); }, 600);
+        }
+      });
+    }
+
+    function goToEval() {
+      const remaining = S.peers.filter(p => !S.evaluated.includes(p));
+      startEvaluation(remaining);
+      showScreen('eval');
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  RESULTS SCREEN
+    // ══════════════════════════════════════════════════════════
+    function showResultsScreen() {
+      showScreen('results');
+      const remaining = S.peers.filter(p => !S.evaluated.includes(p));
+      if (remaining.length > 0) {
+        hide('results-unlocked'); show('results-locked');
+        $('lock-msg').textContent = `You still need to evaluate: ${remaining.join(', ')}. Complete all evaluations to view your feedback.`;
+        return;
+      }
+      // All done → fetch results
+      gasCall('getStudentResults', [S.course, S.student], function (res) {
+        if (!res || res.error) {
+          hide('results-unlocked'); show('results-locked');
+          $('lock-msg').textContent = 'You do not have received evaluations yet. Come back later.';
+          return;
+        }
+        renderResults(res);
+      });
+    }
+
+    function renderResults(res) {
+      hide('results-locked'); show('results-unlocked');
+      $('res-grade').textContent = res.grade || '—';
+      $('res-student-name').textContent = S.student;
+
+      // Attitudinal tags
+      const attWrap = $('res-attitudinal');
+      attWrap.innerHTML = '';
+      if (res.attitudinal) {
+        res.attitudinal.split(' - ').forEach(a => {
+          if (!a.trim()) return;
+          const tag = document.createElement('div');
+          tag.className = 'att-tag'; tag.textContent = a.trim();
+          attWrap.appendChild(tag);
+        });
+      } else { attWrap.innerHTML = '<span class="text-muted">No data yet</span>'; }
+
+      function renderFeedback(containerId, text) {
+        const c = $(containerId);
+        c.innerHTML = '';
+        if (!text) { c.innerHTML = '<div class="feedback-item">No comments</div>'; return; }
+        text.split(' - ').forEach(item => {
+          if (!item.trim()) return;
+          const d = document.createElement('div'); d.className = 'feedback-item';
+          d.textContent = item.trim(); c.appendChild(d);
+        });
+      }
+      renderFeedback('res-positives', res.positives);
+      renderFeedback('res-improvements', res.improvements);
+      renderFeedback('res-justification', res.justification);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  TEACHER SCREEN
+    // ══════════════════════════════════════════════════════════
+    function renderTeacherScreen(res) {
+      if ($('teacher-course-select').value !== S.course) {
+        $('teacher-course-select').value = S.course;
+      }
+      $('teacher-key-val').textContent = res.courseKey || '——';
+      const students = res.students || [];
+      $('stat-total').textContent = students.length;
+      const done = students.filter(s => s.completed).length;
+      $('stat-done').textContent = done;
+      $('stat-pend').textContent = students.length - done;
+
+      const tbody = $('teacher-tbody');
+      tbody.innerHTML = '';
+      students.forEach(s => {
+        const hasPending = s.assigned.length > 0 && !s.completed;
+        const hasNone = s.assigned.length === 0;
+        const pillClass = s.completed ? 'pill-done' : (hasNone ? 'pill-none' : 'pill-pend');
+        const pillText = s.completed ? '✓ Complete' : (hasNone ? '— Unassigned' : `${s.evaluated.length}/${s.assigned.length}`);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td><strong>${s.name}</strong></td>
+      <td>${s.evaluated.length} / ${s.assigned.length || '?'}</td>
+      <td>${s.evaluatorsReceived}</td>
+      <td style="color:var(--cyan);font-family:'Syne',sans-serif;font-weight:700">${s.grade}</td>
+      <td><span class="status-pill ${pillClass}">${pillText}</span></td>
+    `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function regenKey() {
+      if (!S.teacherPass) { toast('You must be authenticated', 'error'); return; }
+      gasCall('regenerateCourseKey', [S.course, S.teacherPass], function (res) {
+        if (res && res.error) { toast(res.error, 'error'); return; }
+        $('teacher-key-val').textContent = res.key;
+        toast('New key generated: ' + res.key + '!');
+      });
+    }
+
+    function refreshTeacher() {
+      if (!S.teacherPass) { return; }
+      gasCall('getTeacherDashboard', [S.course, S.teacherPass], function (res) {
+        if (res && res.error) { toast(res.error, 'error'); return; }
+        renderTeacherScreen(res);
+        toast('Dashboard refreshed');
+      });
+    }
+
+    const DICT = {
+      en: {
+        loading: "Loading courses...",
+        badgeClass: "🌐 English Class",
+        heroTitle1: "Interactive",
+        heroTitle2: "Coevaluation",
+        heroSub: "Select your class to get started",
+        noClasses: "No classes found",
+        teacherMode: "🔐 Teacher Mode",
+        joinClass: "Join this",
+        joinClass2: "class",
+        joinSub: "Choose your name and enter the access key",
+        tabStudent: "👤 I'm a student",
+        tabTeacher: "🔐 Teacher",
+        labelName: "Your name",
+        loadingStudents: "Loading students...",
+        chooseName: "— Choose your name —",
+        labelKey: "Class key (4 digits)",
+        enterBtn: "Enter →",
+        passLbl: "Teacher password",
+        enterTeacher: "Enter as Teacher →",
+        evaluating: "Evaluating",
+        step1Label: "Step 1 of 3",
+        scaleStatement: '"My classmate communicates respectfully, has a positive attitude, understands others, collaborates, shows initiative, and is interested in learning English."',
+        scaleOpts: ["Always", "Almost always", "Sometimes", "Rarely", "Never"],
+        btnNext: "Next →",
+        btnBack: "← Back",
+        labelPositives: "✅ Positive aspects you want to highlight",
+        phPositives: "Ex: They are very punctual and participate actively in class...",
+        labelImprov: "📈 Areas to improve",
+        phImprov: "Ex: They could speak more English during activities...",
+        labelScore: "⭐ Score from 1 to 5",
+        starLblDefault: "Select a score",
+        starLabels: ['', 'Insufficient ★', 'Acceptable ★★', 'Good ★★★', 'Very good ★★★★', 'Excellent ★★★★★'],
+        labelJustify: "📝 Score justification",
+        phJustify: "Briefly explain why you gave this score...",
+        btnSave: "✓ Save evaluation",
+        lockTitle1: "Results",
+        lockTitle2: "locked",
+        lockMsg: "You must evaluate all assigned classmates to view your feedback.",
+        btnGoEval: "Go evaluate →",
+        resTitle1: "Your",
+        resTitle2: "results",
+        resAtt: "😊 Perceived attitude",
+        resPos: "✅ Positive aspects",
+        resImp: "📈 Areas to improve",
+        resJust: "📝 Score justifications",
+        btnHome: "Back to home",
+        tDashTitle1: "Teacher",
+        tDashTitle2: "Dashboard",
+        tClassSel: "Select Class to Manage",
+        tAppLang: "App Language",
+        tBtnLang: "🌐 Switch to Español",
+        tKeyLbl: "Class key",
+        tRegen: "🔄 Regenerate",
+        tStat1: "Students",
+        tStat2: "Completed",
+        tStat3: "Pending",
+        thStu: "Student",
+        thEval: "Evaluated",
+        thRec: "Received",
+        thScore: "Score",
+        thStatus: "Status",
+        tBtnRef: "↻ Refresh",
+      },
+      es: {
+        loading: "Cargando cursos...",
+        badgeClass: "🌐 Clase de Inglés",
+        heroTitle1: "Coevaluación",
+        heroTitle2: "Interactiva",
+        heroSub: "Selecciona tu clase para comenzar",
+        noClasses: "No se encontraron clases",
+        teacherMode: "🔐 Modo Profesor",
+        joinClass: "Únete a esta",
+        joinClass2: "clase",
+        joinSub: "Elige tu nombre e ingresa la clave",
+        tabStudent: "👤 Soy estudiante",
+        tabTeacher: "🔐 Profesor",
+        labelName: "Tu nombre",
+        loadingStudents: "Cargando estudiantes...",
+        chooseName: "— Elige tu nombre —",
+        labelKey: "Clave (4 dígitos)",
+        enterBtn: "Entrar →",
+        passLbl: "Contraseña de profesor",
+        enterTeacher: "Entrar como Profesor →",
+        evaluating: "Evaluando a",
+        step1Label: "Paso 1 de 3",
+        scaleStatement: '"Mi compañero/a se comunica con respeto, tiene buena actitud, comprende a los demás, colabora, muestra iniciativa y se interesa por aprender."',
+        scaleOpts: ["Siempre", "Casi siempre", "A veces", "Rara vez", "Nunca"],
+        btnNext: "Siguiente →",
+        btnBack: "← Atrás",
+        labelPositives: "✅ Aspectos positivos",
+        phPositives: "Ej: Llega a tiempo y participa mucho en clase...",
+        labelImprov: "📈 Aspectos por mejorar",
+        phImprov: "Ej: Podría hablar más en inglés en las actividades...",
+        labelScore: "⭐ Calificación del 1 al 5",
+        starLblDefault: "Selecciona una calificación",
+        starLabels: ['', 'Insuficiente ★', 'Aceptable ★★', 'Bueno ★★★', 'Muy Bueno ★★★★', 'Excelente ★★★★★'],
+        labelJustify: "📝 Justificación de calificación",
+        phJustify: "Explica brevemente el porqué de la calificación...",
+        btnSave: "✓ Guardar evaluación",
+        lockTitle1: "Resultados",
+        lockTitle2: "bloqueados",
+        lockMsg: "Debes evaluar a todos tus compañeros asignados para ver tus resultados.",
+        btnGoEval: "Ir a evaluar →",
+        resTitle1: "Tus",
+        resTitle2: "resultados",
+        resAtt: "😊 Actitud percibida",
+        resPos: "✅ Aspectos positivos",
+        resImp: "📈 Áreas a mejorar",
+        resJust: "📝 Justificación",
+        btnHome: "Volver a inicio",
+        tDashTitle1: "Panel del",
+        tDashTitle2: "Profesor",
+        tClassSel: "Seleccionar Clase",
+        tAppLang: "Idioma App",
+        tBtnLang: "🌐 Switch to English",
+        tKeyLbl: "Clave de acceso",
+        tRegen: "🔄 Regenerar",
+        tStat1: "Estudiantes",
+        tStat2: "Completados",
+        tStat3: "Pendientes",
+        thStu: "Estudiante",
+        thEval: "Evaluó",
+        thRec: "Recibió",
+        thScore: "Nota",
+        thStatus: "Estado",
+        tBtnRef: "↻ Refrescar",
+      }
+    };
+
+    function t(key) { return DICT[S.lang][key] || DICT['en'][key] || key; }
+
+    function toggleLanguage() {
+      S.lang = S.lang === 'en' ? 'es' : 'en';
+      localStorage.setItem('coeval_lang', S.lang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      try {
+        const textElements = [
+          ['#loading-screen p', 'loading'],
+          ['.hero .badge', 'badgeClass'],
+          ['.hero .title', '<span class=\"accent\">' + t('heroTitle1') + '</span> ' + t('heroTitle2')],
+          ['.hero .sub', 'heroSub'],
+          ['.teacher-btn', '<span>🔐</span> ' + t('teacherMode')],
+
+          ['#login-screen .section-title', t('joinClass') + ' <span class=\"accent\">' + t('joinClass2') + '</span>'],
+          ['#login-screen .section-sub', 'joinSub'],
+          ['#tab-student', 'tabStudent'],
+          ['#tab-teacher', 'tabTeacher'],
+          ['#student-login .field:nth-child(1) label', 'labelName'],
+          ['#student-login .field:nth-child(2) label', 'labelKey'],
+          ['#student-login .btn', 'enterBtn'],
+          ['#teacher-login .field label', 'passLbl'],
+          ['#teacher-login .btn', 'enterTeacher'],
+
+          ['#eval-card .section-title', t('evaluating') + ' <span class=\"accent\" id=\"eval-peer-name\">' + (S.currentPeer || '—') + '</span>'],
+          ['.scale-statement', 'scaleStatement'],
+          ['#eval-step-1 .btn', 'btnNext'],
+          ['#eval-step-2 .field:nth-child(1) label', 'labelPositives'],
+          ['#eval-step-2 .field:nth-child(2) label', 'labelImprov'],
+          ['#eval-step-2 .btn-outline', 'btnBack'],
+          ['#eval-step-2 .btn:last-child', 'btnNext'],
+          ['#eval-step-3 .field:nth-child(1) label', 'labelScore'],
+          ['#eval-step-3 .field:nth-child(2) label', 'labelJustify'],
+          ['#eval-step-3 .btn-outline', 'btnBack'],
+          ['#eval-step-3 .btn:last-child', 'btnSave'],
+
+          ['#results-locked .section-title', t('lockTitle1') + ' <span class=\"accent\">' + t('lockTitle2') + '</span>'],
+          ['#lock-msg', 'lockMsg'],
+          ['#results-locked .btn', 'btnGoEval'],
+          ['#results-unlocked .section-title', t('resTitle1') + ' <span class=\"accent\">' + t('resTitle2') + '</span>'],
+          ['#results-unlocked .result-section:nth-child(1) h4', 'resAtt'],
+          ['#results-unlocked .result-section:nth-child(3) h4', 'resPos'],
+          ['#results-unlocked .result-section:nth-child(5) h4', 'resImp'],
+          ['#results-unlocked .result-section:nth-child(7) h4', 'resJust'],
+          ['#results-unlocked .btn', 'btnHome'],
+
+          ['#teacher-screen .section-title', t('tDashTitle1') + ' <span class=\"accent\">' + t('tDashTitle2') + '</span>'],
+          ['#teacher-screen .field label', 'tClassSel'],
+          ['#lang-lbl-main', 'tAppLang'],
+          ['#lang-lbl', S.lang === 'en' ? 'English' : 'Español'],
+          ['#lang-btn', 'tBtnLang'],
+          ['#teacher-screen .key-label:last-of-type', 'tKeyLbl'],
+          ['#teacher-screen .btn-sm', 'tRegen'],
+          ['#stat-total + .stat-lbl', 'tStat1'],
+          ['#stat-done + .stat-lbl', 'tStat2'],
+          ['#stat-pend + .stat-lbl', 'tStat3'],
+          ['#teacher-screen .btn-outline.mt-20', 'tBtnRef'],
+        ];
+
+        textElements.forEach(([sel, val]) => {
+          const el = document.querySelector(sel);
+          if (el) {
+            if (val.includes('<span')) el.innerHTML = val;
+            else el.textContent = t(val) || val;
+          }
+        });
+
+        // Inputs
+        document.querySelector('#positives-input').placeholder = t('phPositives');
+        document.querySelector('#improvements-input').placeholder = t('phImprov');
+        document.querySelector('#justification-input').placeholder = t('phJustify');
+
+        // Scale opts
+        const opts = document.querySelectorAll('.scale-opt');
+        const scaleWords = t('scaleOpts');
+        if (opts && scaleWords && Array.isArray(scaleWords)) {
+          opts.forEach((o, i) => o.childNodes[o.childNodes.length - 1].textContent = " " + scaleWords[i]);
+        }
+
+      } catch (e) { }
+    }
+
+    // Call once on load
+    window.addEventListener('DOMContentLoaded', applyLanguage);
+  </script>
+</body>
+
+</html>
